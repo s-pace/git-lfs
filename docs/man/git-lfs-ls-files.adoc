@@ -30,6 +30,12 @@ indicates an LFS pointer.
 `-s`::
 `--size`::
    Show the size of the LFS object between parenthesis at the end of a line.
+   The size is rounded and expressed in a human-readable unit, such as
+   `1.2 MB`; use `--exact-size` to show the exact number of bytes instead.
+`--exact-size`::
+   Show the exact size of the LFS object in bytes, such as `1234567 B`,
+   between parenthesis at the end of a line. This implies `--size`, and
+   takes precedence over the human-readable form that option would show.
 `-d`::
 `--debug`::
    Show as much information as possible about a LFS file. This is intended for
@@ -56,7 +62,7 @@ indicates an LFS pointer.
    Writes Git LFS file information as JSON to STDOUT, if the command exits
    successfully. Intended for interoperation with external tools.
    If `--debug` is also provided, that option takes precedence. If any
-   of `--long`, `--size`, or `--name-only` are provided, those options will
+   of `--long`, `--size`, `--exact-size`, or `--name-only` are provided, those options will
    have no effect.
 
 == SEE ALSO

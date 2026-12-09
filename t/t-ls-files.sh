@@ -291,6 +291,40 @@ begin_test "ls-files: --size"
 )
 end_test
 
+begin_test "ls-files: --exact-size"
+(
+  set -e
+
+  reponame="ls-files-exact-size"
+  git init "$reponame"
+  cd "$reponame"
+
+  git lfs track "*.dat"
+  git add .gitattributes
+  git commit -m "initial commit"
+
+  # 1536 bytes would be shown as "1.5 KB" by --size alone.
+  contents="$(printf 'x%.0s' $(seq 1 1536))"
+  printf "%s" "$contents" > a.dat
+  oid="$(calc_oid "$contents")"
+
+  git add a.dat
+  git commit -m "add a.dat"
+
+  git lfs ls-files --size 2>&1 | tee ls.log
+  [ "${oid:0:10} * a.dat (1.5 KB)" = "$(cat ls.log)" ]
+
+  git lfs ls-files --exact-size 2>&1 | tee ls.log
+  [ "${oid:0:10} * a.dat (1536 B)" = "$(cat ls.log)" ]
+
+  git lfs ls-files --size --exact-size 2>&1 | tee ls.log
+  [ "${oid:0:10} * a.dat (1536 B)" = "$(cat ls.log)" ]
+
+  git lfs ls-files --exact-size --name-only 2>&1 | tee ls.log
+  [ "a.dat (1536 B)" = "$(cat ls.log)" ]
+)
+end_test
+
 begin_test "ls-files: correctly reflects case sensitivity"
 (
   set -e

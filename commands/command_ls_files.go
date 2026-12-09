@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/git-lfs/git-lfs/v3/errors"
@@ -19,6 +20,7 @@ var (
 	lsFilesScanAll      = false
 	lsFilesScanDeleted  = false
 	lsFilesShowSize     = false
+	lsFilesExactSize    = false
 	lsFilesShowNameOnly = false
 	lsFilesJSON         = false
 	debug               = false
@@ -125,7 +127,10 @@ func lsFilesCommand(cmd *cobra.Command, args []string) {
 			if lsFilesShowNameOnly {
 				msg = []string{p.Name}
 			}
-			if lsFilesShowSize {
+			if lsFilesExactSize {
+				size := strconv.FormatInt(p.Size, 10)
+				msg = append(msg, "("+size+" B)")
+			} else if lsFilesShowSize {
 				size := humanize.FormatBytes(uint64(p.Size))
 				msg = append(msg, "("+size+")")
 			}
@@ -197,6 +202,7 @@ func init() {
 	RegisterCommand("ls-files", lsFilesCommand, func(cmd *cobra.Command) {
 		cmd.Flags().BoolVarP(&longOIDs, "long", "l", false, "")
 		cmd.Flags().BoolVarP(&lsFilesShowSize, "size", "s", false, "")
+		cmd.Flags().BoolVar(&lsFilesExactSize, "exact-size", false, "")
 		cmd.Flags().BoolVarP(&lsFilesShowNameOnly, "name-only", "n", false, "")
 		cmd.Flags().BoolVarP(&debug, "debug", "d", false, "")
 		cmd.Flags().BoolVarP(&lsFilesScanAll, "all", "a", false, "")
